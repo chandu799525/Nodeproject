@@ -15,7 +15,9 @@ const {
     deleteTodo,
     addTodo,
     getMyTodos,
-    addMyTodo
+    addMyTodo,
+    updateMyTodo,
+    deleteMyTodo
 } = require("../controllers/userController");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -49,5 +51,9 @@ router.patch("/:userId/todos/:todoId", authMiddleware, asyncHandler(patchTodo));
 router.delete("/:userId/todos/:todoId", authMiddleware, asyncHandler(deleteTodo));
 
 router.post("/:userId/todos", authMiddleware, asyncHandler(addTodo));
+
+router.patch("/me/todos/:todoId", authMiddleware, updateMyTodo);
+
+router.delete("/me/todos/:todoId", authMiddleware, deleteMyTodo);
 
 module.exports = router;

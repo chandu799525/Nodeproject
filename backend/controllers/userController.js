@@ -379,6 +379,80 @@ const addMyTodo = async (req, res, next) => {
     }
 };
 
+const updateMyTodo = async (req, res, next) => {
+    try {
+        console.log("Logged-in user ID:", req.user?.userId);
+        console.log("Todo ID:", req.params.todoId);
+        const user = await User.findById(req.user.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        const todo = user.todos.id(req.params.todoId);
+
+        if (!todo) {
+            return res.status(404).json({
+                message: "Todo not found"
+            });
+        }
+
+        const { title, completed } = req.body;
+
+        if (title !== undefined) {
+            todo.title = title;
+        }
+
+        if (completed !==undefined) {
+            todo.completed = completed;
+        }
+
+        await user.save();
+
+        res.status(200).json({
+            message: "Todo updated successfully",
+            todo
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const deleteMyTodo = async (req, res, next) => {
+    try {
+        console.log("Logged-in user ID:", req.user?.userId);
+        console.log("Todo ID:", req.params.todoId);
+        const user = await User.findById(req.user.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        const todo = user.todos.id(req.params.todoId);
+
+        if (!todo) {
+            return res.status(404).json({
+                message: "Todo not found"
+            });
+        }
+
+        todo.deleteOne();
+
+        await user.save();
+
+        res.status(200).json({
+            message: "Todo deleted successfully",
+            todo
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     addUser,
     getUser,
@@ -393,5 +467,7 @@ module.exports = {
     deleteTodo,
     addTodo,
     getMyTodos,
-    addMyTodo
+    addMyTodo,
+    updateMyTodo,
+    deleteMyTodo
 };
